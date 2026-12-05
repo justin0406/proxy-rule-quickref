@@ -62,15 +62,15 @@ h1{margin:0;font-size:26px;line-height:1.12;letter-spacing:-.7px;font-weight:700
 .seg{flex:1;height:31px;border:0;border-radius:8px;background:var(--chip);color:var(--txt2);
   font:600 12.5px/1 inherit;cursor:pointer;transition:.15s;white-space:nowrap}
 .seg.on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(10,132,255,.28)}
-#chips{display:flex;gap:6px;overflow-x:auto;padding:1px 18px 7px;max-width:760px;margin:0 auto;
+#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 18px 7px;max-width:760px;margin:0 auto;
   scrollbar-width:none;scroll-snap-type:x proximity}
 #chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;height:28px;padding:0 11px;border-radius:100px;background:var(--card);
   border:1px solid var(--line);color:var(--txt2);font:600 12px/1 inherit;cursor:pointer;
   scroll-snap-align:start;transition:.15s}
 .chip.on{background:var(--txt);color:var(--bg);border-color:transparent}
-main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:6px 18px 44px}
-.card{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:8px 18px 44px}
+.card{content-visibility:auto;contain-intrinsic-size:62px;position:relative;display:flex;align-items:center;gap:10px;background:var(--card);
   border-radius:var(--r);padding:12px 12px 12px 15px;margin-bottom:8px;box-shadow:var(--shadow);
   overflow:hidden;transition:transform .12s ease}
 .card:active{transform:scale(.995)}
@@ -96,6 +96,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:6px 18px 
   background:var(--blue);color:#fff;text-decoration:none;font:600 13px/1 inherit;white-space:nowrap;
   box-shadow:0 2px 8px rgba(10,132,255,.25)}
 .go:active{background:var(--blue-d)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .go.alt{background:var(--chip);color:var(--blue);box-shadow:none;font-weight:650}
 .pill{display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:9px;background:var(--chip);
   color:var(--txt2);font:600 11.5px/1 inherit;white-space:nowrap}
@@ -354,7 +355,7 @@ function render(reset = true){
     countEl.textContent = '0'; hintEl.textContent = '条';
     return;
   }
-  const slice = current.slice(state.shown, state.shown + 60);
+  const slice = current.slice(state.shown, state.shown + 24);
   const html = (reset ? renderPacksTop() : '') + slice.map(r => {
     const fk = isFk(r);
     const usable = fk || has(r, state.client);
