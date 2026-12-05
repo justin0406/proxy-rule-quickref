@@ -490,7 +490,7 @@ document.getElementById('modal').addEventListener('click', e => {
   if(cp) copy(cp.dataset.copy);
 });
 const topBtn = document.getElementById('topbtn');
-topBtn.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+topBtn.addEventListener('click', () => { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; topBtn.classList.remove('on'); });
 window.addEventListener('scroll', () => { topBtn.classList.toggle('on', window.scrollY > 700); }, {passive:true});
 
 document.getElementById('foot').innerHTML =
