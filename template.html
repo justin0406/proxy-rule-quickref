@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<title>规则快查 · 代理工具模块索引</title>
+<meta name="description" content="fmz200/wool_scripts、ikeLee 与 Script-Hub 的代理规则模块索引：搜索应用，直接安装或转换到 Surge / Loon / Egern / QuanX / Stash / Shadowrocket。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="规则快查 · 代理工具模块索引">
+<meta property="og:description" content="1008 条代理规则模块，搜索即装，支持 Script-Hub 多端转换。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<style>
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --txt:#1c1c1e; --txt2:#6e6e73; --txt3:#98989d;
+  --line:rgba(60,60,67,.09); --chip:#ececf0; --chip2:#e2e2e8;
+  --blue:#0a84ff; --blue-d:#0066d6; --orange:#ff9f0a; --green:#30d158;
+  --shadow:0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000; --card:#1c1c1e; --txt:#f5f5f7; --txt2:#a1a1a6; --txt3:#6e6e73;
+    --line:rgba(255,255,255,.09); --chip:#2c2c2e; --chip2:#3a3a3c;
+    --shadow:0 1px 0 rgba(255,255,255,.04), 0 8px 24px rgba(0,0,0,.4);}
+  body::before{opacity:.45}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--txt);
+  font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased}
+
+button{font-family:inherit}
+header{position:relative;z-index:30;background:rgba(245,245,247,.96);
+  border-bottom:.5px solid var(--line)}
+@media (prefers-color-scheme:dark){header{background:rgba(0,0,0,.92)}}
+.wrap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 8px;transition:padding .2s ease}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:26px;line-height:1.12;letter-spacing:-.7px;font-weight:700;color:var(--txt)}
+.sub{margin:5px 0 0;font-size:12.5px;color:var(--txt3);letter-spacing:.1px}
+.stat{text-align:right;flex:0 0 auto;padding-bottom:3px}
+.stat b{display:block;font-size:21px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1}
+.stat span{font-size:11px;color:var(--txt3)}
+.search{position:relative;display:flex;align-items:center;margin:11px 0 0}
+.search svg{position:absolute;left:12px;width:16px;height:16px;stroke:var(--txt3);fill:none;stroke-width:2.2;stroke-linecap:round}
+#q{width:100%;height:40px;border:0;border-radius:12px;background:var(--chip);color:var(--txt);
+  padding:0 38px 0 35px;font-size:16px;outline:none;-webkit-appearance:none;transition:box-shadow .15s ease,background .15s ease}
+#q:focus{box-shadow:0 0 0 3px rgba(10,132,255,.16);background:var(--card)}
+#q::placeholder{color:var(--txt3)}
+#clear{position:absolute;right:7px;width:26px;height:26px;border:0;border-radius:50%;background:var(--chip2);
+  color:var(--txt2);font-size:15px;line-height:1;display:none;cursor:pointer;padding:0}
+#clear.on{display:block}
+.tabs{display:flex;background:var(--chip);border-radius:11px;padding:3px;margin:9px 0 8px}
+.tabs button{flex:1;height:30px;border:0;border-radius:8px;background:transparent;color:var(--txt2);
+  font:600 13px/1 inherit;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.tabs button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.10)}
+@media (prefers-color-scheme:dark){.tabs button.on{box-shadow:0 1px 0 rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.5)}}
+#srcbar{display:flex;gap:6px;margin-bottom:6px}
+#srcbar button{height:27px;padding:0 11px;border-radius:100px;background:transparent;color:var(--txt2);
+  border:1px solid var(--line);font:600 12px/1 inherit;cursor:pointer;transition:.15s}
+#srcbar button.on{background:var(--txt);color:var(--bg);border-color:transparent}
+#clientbar{display:flex;gap:4px}
+.seg{flex:1;height:31px;border:0;border-radius:8px;background:var(--chip);color:var(--txt2);
+  font:600 12.5px/1 inherit;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg.on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(10,132,255,.28)}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:1px 18px 7px;max-width:760px;margin:0 auto;
+  scrollbar-width:none;scroll-snap-type:x proximity}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:28px;padding:0 11px;border-radius:100px;background:var(--card);
+  border:1px solid var(--line);color:var(--txt2);font:600 12px/1 inherit;cursor:pointer;
+  scroll-snap-align:start;transition:.15s}
+.chip.on{background:var(--txt);color:var(--bg);border-color:transparent}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:6px 18px 44px}
+.card{position:relative;display:flex;align-items:center;gap:10px;background:var(--card);
+  border-radius:var(--r);padding:12px 12px 12px 15px;margin-bottom:8px;box-shadow:var(--shadow);
+  overflow:hidden;transition:transform .12s ease}
+.card:active{transform:scale(.995)}
+.card::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;
+  background:var(--accent,transparent)}
+.card.src-w{--accent:linear-gradient(180deg,#0a84ff,#5ac8fa)}
+.card.src-f{--accent:linear-gradient(180deg,#ff9f0a,#ffd60a)}
+.card .main{flex:1;min-width:0}
+.title{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:650;letter-spacing:-.15px;
+  line-height:1.25;overflow:hidden}
+.title .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{margin-top:3px;font-size:11.5px;color:var(--txt3);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.badge{flex:0 0 auto;font-size:9.5px;line-height:1;padding:3px 5px;border-radius:5px;font-weight:650;
+  background:rgba(255,159,10,.14);color:#c77800}
+@media (prefers-color-scheme:dark){.badge{background:rgba(255,159,10,.2);color:#ffb340}}
+.ops{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.icon-btn{width:34px;height:34px;border:0;border-radius:10px;background:var(--chip);color:var(--txt2);
+  display:grid;place-items:center;font-size:15px;cursor:pointer;transition:.12s}
+.icon-btn:active{transform:scale(.94)}
+.go{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:10px;
+  background:var(--blue);color:#fff;text-decoration:none;font:600 13px/1 inherit;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(10,132,255,.25)}
+.go:active{background:var(--blue-d)}
+.go.alt{background:var(--chip);color:var(--blue);box-shadow:none;font-weight:650}
+.pill{display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:9px;background:var(--chip);
+  color:var(--txt2);font:600 11.5px/1 inherit;white-space:nowrap}
+.empty{text-align:center;color:var(--txt3);padding:64px 0 40px;font-size:14px}
+.empty .ico{font-size:34px;display:block;margin-bottom:10px;opacity:.6}
+.more{width:100%;margin:10px 0 0;height:44px;border:0;border-radius:13px;background:var(--card);
+  color:var(--blue);font:600 14px/1 inherit;cursor:pointer;box-shadow:var(--shadow)}
+.pack{position:relative;background:var(--card);border-radius:var(--r);padding:14px 15px 13px;margin-bottom:9px;
+  box-shadow:var(--shadow);overflow:hidden}
+.pack::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;
+  background:linear-gradient(180deg,#30d158,#0a84ff)}
+.pack h3{margin:0;font-size:15px;font-weight:650;letter-spacing:-.15px}
+.pack p{margin:4px 0 10px;font-size:12px;line-height:1.5;color:var(--txt2)}
+.pack .ops{flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.pack .go{height:31px;padding:0 12px;font-size:12.5px;border-radius:9px}
+.pack .go.sec{background:var(--chip);color:var(--txt);box-shadow:none}
+.pack .go.sec:active{background:var(--chip2)}
+.help{background:var(--card);border-radius:var(--r);padding:18px 18px 6px;box-shadow:var(--shadow);
+  font-size:14px;line-height:1.65}
+.help h2{font-size:14.5px;font-weight:700;letter-spacing:-.1px;margin:20px 0 7px}
+.help h2:first-child{margin-top:0}
+.help p{margin:6px 0;color:var(--txt)}
+.help ul{margin:6px 0;padding-left:19px;color:var(--txt)}
+.help li{margin:4px 0}
+.help li::marker{color:var(--txt3)}
+.help code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);
+  padding:1.5px 5px;border-radius:5px;word-break:break-all}
+.help .warn{color:#d97706}
+@media (prefers-color-scheme:dark){.help .warn{color:#ffb340}}
+footer{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:6px 18px calc(28px + env(safe-area-inset-bottom));
+  color:var(--txt3);font-size:11px;line-height:1.7;text-align:center}
+footer a{color:var(--txt2);text-decoration:none;border-bottom:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);
+  display:none;align-items:flex-end;z-index:60}
+.modal.on{display:flex;animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-width:760px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;
+  padding:8px 18px calc(22px + env(safe-area-inset-bottom));max-height:84vh;overflow:auto;
+  animation:up .24s cubic-bezier(.32,.72,0,1)}
+@keyframes up{from{transform:translateY(60px)}to{transform:none}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--chip2);margin:0 auto 14px}
+.sheet .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sheet h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.3px}
+.sheet .sub2{font-size:12px;color:var(--txt3);margin:4px 0 15px}
+.sheet .x{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;background:var(--chip);color:var(--txt2);
+  font-size:17px;line-height:1;cursor:pointer;padding:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid a{display:flex;align-items:center;justify-content:center;height:46px;border-radius:12px;background:var(--chip);
+  color:var(--txt);text-decoration:none;font-size:13.5px;font-weight:600;transition:.12s}
+.grid a:active{transform:scale(.98)}
+.grid a.primary{background:var(--blue);color:#fff;box-shadow:0 3px 12px rgba(10,132,255,.3)}
+.copyline{margin-top:10px;width:100%;height:40px;border:0;border-radius:11px;background:var(--chip);
+  color:var(--txt);font:600 12.5px/1 inherit;cursor:pointer}
+.copyline + .copyline{margin-top:7px}
+.note{font-size:11.5px;color:var(--txt3);line-height:1.6;margin-top:14px;padding-top:12px;border-top:.5px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:rgba(28,28,30,.96);color:#fff;padding:10px 18px;border-radius:100px;font-size:13px;
+  opacity:0;transition:.2s;pointer-events:none;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:640px){
+  .card:hover{transform:translateY(-1px)}
+  .grid{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>规则快查</h1>
+        <p class="sub">wool_scripts · ikeLee · Script-Hub 转换</p>
+      </div>
+      <div class="stat"><b id="count">—</b><span id="hint">条</span></div>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" placeholder="应用名 / 文件名 / 备注 / 序号" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="clear" aria-label="清空">×</button>
+    </div>
+    <nav class="tabs">
+      <button data-tab="mod" class="on">应用模块</button>
+      <button data-tab="pack">整包 / 合集</button>
+      <button data-tab="help">使用须知</button>
+    </nav>
+    <div id="srcbar">
+      <button data-src="" class="on">全部</button>
+      <button data-src="w">fmz200</button>
+      <button data-src="f">ikeLee</button>
+    </div>
+    <div id="clientbar">
+      <button class="seg on" data-client="surge">Surge</button>
+      <button class="seg" data-client="loon">Loon</button>
+      <button class="seg" data-client="egern">Egern</button>
+      <button class="seg" data-client="qx">QuanX</button>
+    </div>
+  </div>
+</header>
+<div id="chips"></div>
+<main id="list"></main>
+<footer id="foot"></footer>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = __DATA__;
+const PACKS = __PACKS__;
+const REPO = 'https://github.com/fmz200/wool_scripts/raw/main/';
+const FK = 'https://raw.githubusercontent.com/fkingikelee/fkikelee/main/';
+const EXT = {loon:'.lpx', qx:'.snippet', surge:'.sgmodule', egern:'.sgmodule'};
+const DIR = {loon:'Loon/plugin/split/', qx:'QuantumultX/rewrite/split/', surge:'Surge/module/split/', egern:'Surge/module/split/'};
+const NAME = {loon:'Loon', qx:'QuanX', surge:'Surge', egern:'Egern', stash:'Stash', rocket:'Shadowrocket'};
+const TGT = [
+  {id:'surge', label:'Surge', t:'surge-module', ext:'.sgmodule'},
+  {id:'egern', label:'Egern', t:'surge-module', ext:'.sgmodule'},
+  {id:'loon', label:'Loon', t:'loon-plugin', ext:'.plugin'},
+  {id:'stash', label:'Stash', t:'stash-stoverride', ext:'.stoverride'},
+  {id:'rocket', label:'Shadowrocket', t:'shadowrocket-module', ext:'.sgmodule'}
+];
+
+const state = {
+  tab: 'mod',
+  src: localStorage.getItem('wool.src') || '',
+  client: localStorage.getItem('wool.client') || 'surge',
+  q: '', part: '', shown: 0
+};
+const listEl = document.getElementById('list');
+const chipsEl = document.getElementById('chips');
+const qEl = document.getElementById('q');
+const countEl = document.getElementById('count');
+const hintEl = document.getElementById('hint');
+const hdr = document.getElementById('hdr');
+
+function isFk(r){ return r[5] === 'f'; }
+function rawURL(r, c){
+  if(isFk(r)) return FK + 'lpx/' + r[3] + '.lpx';
+  return REPO + DIR[c] + r[2] + '/' + r[3] + EXT[c];
+}
+function installURL(r, c){
+  const raw = rawURL(r, c);
+  if(isFk(r) || c === 'loon') return 'https://www.nsloon.com/openloon/import?plugin=' + encodeURIComponent(raw);
+  if(c === 'surge') return 'https://api.boxjs.app/surge/install-module?url=' + encodeURIComponent(raw);
+  if(c === 'egern') return 'https://api.boxjs.app/egern/install-module?url=' + encodeURIComponent(raw);
+  const item = raw + ', tag=' + r[1] + '@奶思, update-interval=172800, opt-parser=false, inserted-resource=false, enabled=true';
+  return 'https://quantumult.app/x/open-app/add-resource?remote-resource=' + encodeURIComponent(JSON.stringify({rewrite_remote:[item]}));
+}
+function has(r, c){
+  if(isFk(r)) return c === 'loon';
+  return r[4].indexOf(c === 'qx' ? 'Q' : c === 'surge' ? 'S' : c === 'loon' ? 'L' : 'E') > -1;
+}
+function firstAvail(r){
+  if(isFk(r)) return 'loon';
+  return ['surge', 'loon', 'egern', 'qx'].find(c => has(r, c)) || 'surge';
+}
+function srcClient(r){
+  if(isFk(r)) return 'loon';
+  return has(r, state.client) ? state.client : firstAvail(r);
+}
+function srcType(r){
+  const c = srcClient(r);
+  return c === 'qx' ? 'qx-rewrite' : c === 'loon' ? 'loon-plugin' : 'surge-module';
+}
+function shURL(r, t){
+  const raw = rawURL(r, srcClient(r));
+  return 'https://script.hub/file/_start_/' + raw + '/_end_/' + encodeURIComponent(r[3]) + t.ext +
+    '?type=' + srcType(r) + '&target=' + t.t;
+}
+function convInstall(t, link){
+  const e = encodeURIComponent(link);
+  if(t.id === 'surge') return 'https://api.boxjs.app/surge/install-module?url=' + e;
+  if(t.id === 'egern') return 'https://api.boxjs.app/egern/install-module?url=' + e;
+  if(t.id === 'loon') return 'https://www.nsloon.com/openloon/import?plugin=' + e;
+  if(t.id === 'stash') return 'stash://install-override?url=' + e;
+  return 'https://api.boxjs.app/shadowrocket/install?module=' + e;
+}
+function targetsFor(r){
+  const src = srcClient(r);
+  return TGT.filter(t => !(src === 'loon' && t.id === 'loon') &&
+    !((src === 'surge' || src === 'egern') && (t.id === 'surge' || t.id === 'egern')));
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1500);
+}
+function copy(text){
+  if(navigator.clipboard && window.isSecureContext !== false){
+    navigator.clipboard.writeText(text).then(() => toast('已复制'), () => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('复制失败'); }
+  document.body.removeChild(ta);
+}
+
+function chipList(){
+  if(state.src === 'w') return DATA.parts.map(p => [p, p === 'part!!' ? '!!' : p.replace('part', '')]);
+  if(state.src === 'f') return DATA.fkSections.map(s => [s, s]);
+  return [];
+}
+function buildChips(){
+  const chips = chipList();
+  if(!chips.length){ chipsEl.innerHTML = ''; chipsEl.style.display = 'none'; return; }
+  chipsEl.style.display = 'flex';
+  chipsEl.innerHTML = [['', '全部'], ...chips].map(([p, label]) =>
+    `<button class="chip${state.part === p ? ' on' : ''}" data-part="${esc(p)}">${esc(label)}</button>`
+  ).join('');
+}
+function packMatches(){
+  const q = state.q.trim().toLowerCase();
+  if(!q) return [];
+  return PACKS.filter(p => (!p.c || p.c.indexOf(state.client) > -1) && (p.name + ' ' + (p.note || '')).toLowerCase().includes(q));
+}
+function renderPacksTop(){
+  return packMatches().map(p => `<article class="card src-sh">
+    <div class="main"><div class="title"><span class="nm">${esc(p.name)}</span></div>
+    <div class="meta">合集 · ${esc((p.note || '').slice(0, 44))}</div></div>
+    <div class="ops"><a class="go alt" href="${esc(p.install || p.raw)}" target="_blank" rel="noopener">${p.install ? '导入' : '打开'}</a></div>
+  </article>`).join('');
+}
+function score(r, q){
+  const n = r[1].toLowerCase(), f = r[3].toLowerCase();
+  if(String(r[0]).toLowerCase() === q) return 0;
+  if(n === q) return 1;
+  if(n.startsWith(q)) return 2;
+  if(f === q) return 3;
+  if(f.startsWith(q)) return 4;
+  if(n.includes(q)) return 5;
+  if(f.includes(q)) return 6;
+  return 7;
+}
+function filtered(){
+  const q = state.q.trim().toLowerCase();
+  const arr = DATA.rows.filter(r => {
+    const fk = isFk(r);
+    if(state.src === 'w' && fk) return false;
+    if(state.src === 'f' && !fk) return false;
+    if(state.part && r[2] !== state.part) return false;
+    if(!q) return true;
+    return String(r[0]).toLowerCase() === q || r[1].toLowerCase().includes(q) ||
+      r[3].toLowerCase().includes(q) || (r[6] || '').toLowerCase().includes(q) || r[2].toLowerCase() === q;
+  });
+  if(q) arr.sort((a, b) => score(a, q) - score(b, q));
+  return arr;
+}
+let current = [];
+function render(reset = true){
+  if(reset){ current = filtered(); state.shown = 0; listEl.innerHTML = ''; }
+  if(!current.length && !(reset && state.q.trim() && packMatches().length)){
+    listEl.innerHTML = `<div class="empty"><span class="ico">🔍</span>没有匹配的模块</div>`;
+    countEl.textContent = '0'; hintEl.textContent = '条';
+    return;
+  }
+  const slice = current.slice(state.shown, state.shown + 60);
+  const html = (reset ? renderPacksTop() : '') + slice.map(r => {
+    const fk = isFk(r);
+    const usable = fk || has(r, state.client);
+    const c = fk ? 'loon' : (usable ? state.client : firstAvail(r));
+    const only = usable ? '' : ['loon', 'qx', 'surge', 'egern'].filter(x => has(r, x)).map(x => NAME[x]).join('/');
+    const alt = fk && state.client !== 'loon';
+    const meta = fk
+      ? `${r[0]} · ikeLee/${r[2]} · ${r[3]}${r[6] ? ' · ' + r[6] : ''}`
+      : `#${r[0]} · ${r[2]} · ${r[3]}`;
+    const badge = (!state.src && fk) ? '<span class="badge">ike</span>' : '';
+    return `<article class="card ${fk ? 'src-f' : 'src-w'}">
+      <div class="main"><div class="title"><span class="nm">${esc(r[1])}</span>${badge}</div>
+      <div class="meta">${esc(meta)}</div></div>
+      <div class="ops">
+        <button class="icon-btn" data-conv="${r[0]}" aria-label="转换到其他客户端">⇄</button>
+        ${only ? `<span class="pill">仅 ${esc(only)}</span>` :
+          `<a class="go${alt ? ' alt' : ''}" href="${esc(installURL(r, c))}" target="_blank" rel="noopener">${alt ? 'Loon' : '安装'}</a>`}
+      </div></article>`;
+  }).join('');
+  listEl.insertAdjacentHTML('beforeend', html);
+  state.shown += slice.length;
+  const extra = reset ? packMatches().length : 0;
+  countEl.textContent = (current.length + extra).toLocaleString();
+  hintEl.textContent = '条 · ' + (state.src === 'f' ? 'ikeLee' : state.src === 'w' ? NAME[state.client] : NAME[state.client] + ' + ike');
+  if(state.shown < current.length){
+    if(!document.getElementById('more')){
+      listEl.insertAdjacentHTML('beforeend', `<button class="more" id="more">加载更多（还有 ${current.length - state.shown} 条）</button>`);
+    }
+  } else {
+    const m = document.getElementById('more'); if(m) m.remove();
+  }
+}
+function renderPacks(){
+  listEl.innerHTML = PACKS.map(p => {
+    const acts = [];
+    if(p.install) acts.push(`<a class="go" href="${esc(p.install)}" target="_blank" rel="noopener">一键导入</a>`);
+    if(p.raw) acts.push(`<a class="go sec" href="${esc(p.raw)}" target="_blank" rel="noopener">原始文件</a>`);
+    acts.push(`<button class="go sec" data-copy="${esc(p.raw || p.install)}">复制链接</button>`);
+    const tags = [p.src === 'f' ? 'ikeLee' : p.src === 'sh' ? 'Script-Hub' : 'fmz200']
+      .concat((p.c || []).map(c => NAME[c])).join(' · ');
+    return `<article class="pack"><h3>${esc(p.name)}</h3><p>${esc(tags)}${p.note ? ' — ' + esc(p.note) : ''}</p>
+      <div class="ops">${acts.join('')}</div></article>`;
+  }).join('');
+  countEl.textContent = PACKS.length; hintEl.textContent = '项 · 整包与依赖';
+}
+function renderHelp(){
+  listEl.innerHTML = DATA.help;
+  countEl.textContent = DATA.meta.count + DATA.meta.countFk;
+  hintEl.textContent = '条 · 两源合计';
+}
+function renderAll(){
+  document.getElementById('srcbar').style.display = state.tab === 'mod' ? 'flex' : 'none';
+  document.getElementById('clientbar').style.display = (state.tab === 'mod' && state.src !== 'f') ? 'flex' : 'none';
+  document.querySelectorAll('#srcbar button').forEach(b => b.classList.toggle('on', (b.dataset.src || '') === state.src));
+  buildChips();
+  if(state.tab === 'mod') render(true);
+  else if(state.tab === 'pack') renderPacks();
+  else renderHelp();
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === state.tab));
+}
+
+function openConv(id){
+  const r = DATA.rows.find(x => String(x[0]) === String(id));
+  if(!r) return;
+  const list = targetsFor(r);
+  const c = srcClient(r);
+  const srcLabel = isFk(r) ? 'ikeLee Loon 插件' : NAME[c] + ' 模块';
+  const conv = list.length ? shURL(r, list[0]) : '';
+  const raw = rawURL(r, c);
+  document.getElementById('sheet').innerHTML = `
+    <div class="grab"></div>
+    <div class="hd"><div><h2>${esc(r[1])}</h2>
+      <div class="sub2">源：${esc(srcLabel)} · Script-Hub 本地转换</div></div>
+      <button class="x" data-close aria-label="关闭">×</button></div>
+    <div class="grid">${list.map((t, i) => {
+      return `<a class="${i === 0 ? 'primary' : ''}" href="${esc(convInstall(t, shURL(r, t)))}" target="_blank" rel="noopener">${t.label}</a>`;
+    }).join('')}</div>
+    <button class="copyline" data-copy="${esc(conv)}">复制转换链接（${list[0] ? list[0].label : ''}）</button>
+    <button class="copyline" data-copy="${esc(raw)}">复制源文件链接</button>
+    <div class="note">目标 App 需先安装 Script-Hub 模块（「整包 / 合集」页），转换由该模块在本地完成，模块每次更新会重新转换。QuanX 只能作为来源，不能作为目标。</div>`;
+  document.getElementById('modal').classList.add('on');
+}
+function closeConv(){ document.getElementById('modal').classList.remove('on'); }
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  state.tab = b.dataset.tab; renderAll(); window.scrollTo({top:0});
+});
+document.querySelectorAll('#srcbar button').forEach(b => b.onclick = () => {
+  state.src = b.dataset.src || ''; state.part = '';
+  localStorage.setItem('wool.src', state.src); renderAll();
+});
+document.querySelectorAll('.seg').forEach(b => {
+  b.classList.toggle('on', b.dataset.client === state.client);
+  b.onclick = () => {
+    state.client = b.dataset.client; localStorage.setItem('wool.client', state.client);
+    document.querySelectorAll('.seg').forEach(x => x.classList.toggle('on', x === b));
+    render(true);
+  };
+});
+qEl.addEventListener('input', () => {
+  state.q = qEl.value;
+  document.getElementById('clear').classList.toggle('on', !!state.q);
+  render(true);
+});
+document.getElementById('clear').onclick = () => {
+  qEl.value = ''; state.q = '';
+  document.getElementById('clear').classList.remove('on');
+  render(true); qEl.focus();
+};
+chipsEl.addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if(!c) return;
+  state.part = c.dataset.part;
+  chipsEl.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c));
+  render(true);
+});
+listEl.addEventListener('click', e => {
+  const cv = e.target.closest('[data-conv]');
+  if(cv){ openConv(cv.dataset.conv); return; }
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ copy(cp.dataset.copy); return; }
+  if(e.target.id === 'more'){ e.target.remove(); render(false); }
+});
+document.getElementById('modal').addEventListener('click', e => {
+  if(e.target.id === 'modal' || e.target.closest('[data-close]')){ closeConv(); return; }
+  const cp = e.target.closest('#sheet [data-copy]');
+  if(cp) copy(cp.dataset.copy);
+});
+document.getElementById('foot').innerHTML =
+  `数据来源 <a href="https://github.com/fmz200/wool_scripts" target="_blank" rel="noopener">fmz200/wool_scripts</a> · ` +
+  `<a href="https://github.com/fkingikelee/fkikelee" target="_blank" rel="noopener">ikeLee</a> · 转换由 ` +
+  `<a href="https://github.com/Script-Hub-Org/Script-Hub" target="_blank" rel="noopener">Script-Hub</a> 提供 · ` +
+  `快照 ${DATA.meta.date}<br>规则可能失效或误杀，使用后果自负；请遵守上游作者的使用要求。`;
+renderAll();
+</script>
+</body>
+</html>

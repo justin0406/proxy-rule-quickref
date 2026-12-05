@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""wool —— 规则快查 CLI（fmz200/wool_scripts + fkingikelee/fkikelee）。
+
+用法:
+  wool 抖音                    关键词查全部来源
+  wool -s f 开屏               只看 ikeLee；-s w 只看 fmz200
+  wool -c surge 抖音           限定客户端 (surge|loon|egern|qx)
+  wool -i 133 / -i F12         按序号精确查
+  wool -c surge --install 抖音 只输出导入链
+  wool --raw 抖音              只输出原始文件链
+  wool --pack                  整包 / 合集 / 依赖
+  wool -i F19 --convert        Script-Hub 转换链接（多端适配）
+  wool -i F19 --convert --target surge   只输出指定目标
+  wool --list                  分类统计
+"""
+import json, os, sys, signal, urllib.parse
+
+try:
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+except (AttributeError, ValueError):
+    pass
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+REPO_W = "https://github.com/fmz200/wool_scripts/raw/main/"
+REPO_F = "https://raw.githubusercontent.com/fkingikelee/fkikelee/main/"
+DIR = {"loon": "Loon/plugin/split/", "qx": "QuantumultX/rewrite/split/",
+       "surge": "Surge/module/split/", "egern": "Surge/module/split/"}
+EXT = {"loon": ".lpx", "qx": ".snippet", "surge": ".sgmodule", "egern": ".sgmodule"}
+LABEL = {"loon": "Loon", "qx": "QuanX", "surge": "Surge", "egern": "Egern"}
+ORDER = ["surge", "loon", "egern", "qx"]
+FLAG = {"loon": "Loon", "qx": "QuanX", "surge": "Surge", "egern": "Egern"}
+TGT = {"surge": ("surge-module", ".sgmodule"), "egern": ("surge-module", ".sgmodule"),
+       "loon": ("loon-plugin", ".plugin"), "stash": ("stash-stoverride", ".stoverride"),
+       "rocket": ("shadowrocket-module", ".sgmodule")}
+SH = "https://script.hub/file/_start_/"
+
+
+def load():
+    wool = json.load(open(os.path.join(BASE, "rules.json"), encoding="utf-8"))
+    fk = json.load(open(os.path.join(BASE, "rules-fk.json"), encoding="utf-8"))
+    rows = []
+    for r in wool:
+        rows.append({"id": str(r["id"]), "name": r["name"], "group": r.get("part", ""),
+                     "file": r["file"], "stem": r["file"].rsplit(".", 1)[0],
+                     "src": "w", "note": "", "w": r})
+    for r in fk:
+        rows.append({"id": r["id"], "name": r["name"], "group": r["section"],
+                     "file": r["file"], "stem": r["file"].rsplit(".", 1)[0],
+                     "src": "f", "note": r["note"], "f": r})
+    return rows
+
+
+def raw_url(r, c):
+    if r["src"] == "f":
+        return REPO_F + "lpx/" + r["stem"] + ".lpx"
+    return REPO_W + DIR[c] + r["group"] + "/" + r["stem"] + EXT[c]
+
+
+def install_url(r, c):
+    raw = raw_url(r, c)
+    if r["src"] == "f" or c == "loon":
+        return "https://www.nsloon.com/openloon/import?plugin=" + urllib.parse.quote(raw, safe="")
+    if c in ("surge", "egern"):
+        return "https://api.boxjs.app/%s/install-module?url=" % c + urllib.parse.quote(raw, safe="")
+    item = (raw + ", tag=%s@奶思, update-interval=172800, "
+                  "opt-parser=false, inserted-resource=false, enabled=true" % r["name"])
+    body = json.dumps({"rewrite_remote": [item]}, ensure_ascii=False, separators=(",", ":"))
+    return "https://quantumult.app/x/open-app/add-resource?remote-resource=" + urllib.parse.quote(body, safe="")
+
+
+def pick_src(r):
+    if r["src"] == "f":
+        return "loon"
+    for c in ("surge", "loon", "egern", "qx"):
+        if avail(r, c):
+            return c
+    return "surge"
+
+
+def src_type(r, c):
+    if r["src"] == "f":
+        return "loon-plugin"
+    return "qx-rewrite" if c == "qx" else "loon-plugin" if c == "loon" else "surge-module"
+
+
+def sh_url(r, c, target):
+    t, ext = TGT[target]
+    raw = raw_url(r, "loon" if r["src"] == "f" else c)
+    return SH + raw + "/_end_/" + urllib.parse.quote(r["stem"]) + ext + "?type=" + src_type(r, c) + "&target=" + t
+
+
+def sh_install(target, link):
+    e = urllib.parse.quote(link, safe="")
+    if target == "surge":
+        return "https://api.boxjs.app/surge/install-module?url=" + e
+    if target == "egern":
+        return "https://api.boxjs.app/egern/install-module?url=" + e
+    if target == "loon":
+        return "https://www.nsloon.com/openloon/import?plugin=" + e
+    if target == "stash":
+        return "stash://install-override?url=" + e
+    return "https://api.boxjs.app/shadowrocket/install?module=" + e
+
+
+def avail(r, c):
+    if r["src"] == "f":
+        return c == "loon"
+    return bool(r["w"][FLAG[c]]["raw"])
+
+
+def main(argv):
+    client = None
+    src = "all"
+    exact = None
+    target = None
+    mode = "show"
+    words = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in ("-h", "--help"):
+            print(__doc__)
+            return 0
+        elif a in ("-c", "--client") and i + 1 < len(argv):
+            client = argv[i + 1].lower()
+            client = {"quantumultx": "qx", "quanx": "qx"}.get(client, client)
+            if client not in DIR:
+                print("客户端只支持 surge|loon|egern|qx", file=sys.stderr)
+                return 2
+            i += 1
+        elif a in ("-s", "--src") and i + 1 < len(argv):
+            src = {"w": "w", "f": "f", "all": "all", "ikelee": "f", "fmz200": "w"}.get(argv[i + 1].lower(), "all")
+            i += 1
+        elif a in ("-i", "--id") and i + 1 < len(argv):
+            exact = argv[i + 1].upper() if argv[i + 1][:1].upper() == "F" else argv[i + 1]
+            i += 1
+        elif a in ("--install", "--raw"):
+            mode = a[2:]
+        elif a == "--convert":
+            mode = "convert"
+        elif a == "--target" and i + 1 < len(argv):
+            target = argv[i + 1].lower()
+            i += 1
+        elif a == "--pack":
+            mode = "pack"
+        elif a == "--list":
+            mode = "list"
+        else:
+            words.append(a)
+        i += 1
+
+    rows = load()
+
+    if mode == "list":
+        from collections import Counter
+        wc = Counter(r["group"] for r in rows if r["src"] == "w")
+        fc = Counter(r["group"] for r in rows if r["src"] == "f")
+        parts = []
+        for r in rows:
+            if r["src"] == "w" and r["group"] not in parts:
+                parts.append(r["group"])
+        print("fmz200（%d）" % sum(wc.values()))
+        for p in parts:
+            print("  %-8s %3d" % (p, wc[p]))
+        print("ikeLee（%d，Loon）" % sum(fc.values()))
+        for s, n in fc.most_common():
+            print("  %-8s %3d" % (s, n))
+        print("TOTAL %d" % len(rows))
+        return 0
+
+    if mode == "pack":
+        packs = json.load(open(os.path.join(BASE, "packs.json"), encoding="utf-8"))
+        for p in packs:
+            print(p["name"])
+            print("  " + p["raw"])
+            if p.get("install"):
+                print("  导入 " + p["install"])
+        return 0
+
+    if exact:
+        hits = [r for r in rows if r["id"].upper() == exact]
+    else:
+        kws = [w.lower() for w in words]
+        hits = [r for r in rows
+                if all(k in r["name"].lower() or k in r["file"].lower()
+                       or k in r["note"].lower() or k == r["id"].lower() for k in kws)]
+    if src in ("w", "f"):
+        hits = [r for r in hits if r["src"] == src]
+    if client:
+        hits = [r for r in hits if avail(r, client)]
+
+    if not hits:
+        print("无匹配", file=sys.stderr)
+        return 1
+
+    if mode == "convert":
+        for r in hits:
+            c = client or pick_src(r)
+            srcp = "loon" if r["src"] == "f" else c
+            skip = {"loon"} if srcp == "loon" else ({"surge", "egern"} if srcp in ("surge", "egern") else set())
+            tgts = [target] if target else [t for t in TGT if t not in skip]
+            print("#%s  %s  [%s]" % (r["id"], r["name"], "ikeLee" if r["src"] == "f" else r["group"]))
+            print("  源 %s → Script-Hub" % ("Loon" if r["src"] == "f" else LABEL[c]))
+            for t in tgts:
+                if t not in TGT:
+                    continue
+                link = sh_url(r, c, t)
+                print("  %-11s %s" % (t, sh_install(t, link)))
+            print()
+        return 0
+
+    clients = [client] if client else ORDER
+    for r in hits:
+        tag = "ikeLee/" + r["group"] if r["src"] == "f" else r["group"]
+        print("#%s  %s  [%s]  %s" % (r["id"], r["name"], tag, r["file"]))
+        if r["note"]:
+            print("  说明  " + r["note"])
+        for c in clients:
+            if not avail(r, c):
+                if client:
+                    print("  %-5s —   (无此端文件)" % LABEL[c])
+                continue
+            link = raw_url(r, c) if mode in ("show", "raw") else install_url(r, c)
+            print("  %-5s %s" % (LABEL[c], link))
+        print()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
