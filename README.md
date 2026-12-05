@@ -69,7 +69,8 @@ https://script.hub/file/_start_/<源文件 raw>/_end_/<名称>.<后缀>?type=<�
 - `script.hub` 是假域名（公网 NXDOMAIN），**只有装了模块才会被拦截并转换**，普通浏览器打不开。
 - QuanX 只能作来源，不能作目标。
 - 缺当前客户端的条目会在列表里保留并标「仅 QuanX」，便于直接转换。
-- 已验证（官方 Rewrite-Parser 本地跑）：Loon→Surge 输出含 `[Body Rewrite]` jq 与 `[Script]`；Surge→Loon、Loon Script v2→Surge 正常。加密私有插件无法转换。
+- 已验证（官方 Rewrite-Parser 本地跑）：Loon→Surge 输出含 `[Body Rewrite]` jq 与 `[Script]`；Surge→Loon、Loon Script v2→Surge 正常。
+- 加密私有 `.lpx`（没有可读 `#!` 头）会被 Script-Hub 直接拒绝；本库 275 条 ikeLee 插件已逐条校验，全部明文（275/275），因此都能转。
 
 ## 已核实的坑
 

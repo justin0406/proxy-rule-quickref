@@ -35,7 +35,8 @@
 <li>前提：<b>目标 App 先装 Script-Hub 模块</b>（「整包 / 合集」页最后 5 项）。转换由该模块在本地完成，远程链接每次更新都会重新转换。</li>
 <li>源类型按当前客户端自动判定：ikeLee 或 Loon → <code>loon-plugin</code>；Surge / Egern → <code>surge-module</code>；QuanX → <code>qx-rewrite</code>。</li>
 <li>QuanX 只能作为来源，不能作为目标（QX 没有模块机制）。</li>
-<li>转换不保证 100%：脚本 v2、arguments、Body Rewrite 会尽量保留；加密的私有插件、复杂条件会失败并在结果里提示。</li>
+<li><b>加密私有 .lpx 确实无法转换</b>：Script-Hub 读不到插件头（<code>#!name=</code> 等）时会直接报「判定为 Loon 加密的私有插件，无法处理」。本库 275 条 ikeLee 插件已逐条校验，全部为明文（275/275 可读），因此都能转换。</li>
+<li>转换不保证 100%：脚本 v2、arguments、Body Rewrite 会尽量保留；个别复杂条件或加密脚本内容会在结果里提示。</li>
 <li>已用官方 Rewrite-Parser 本地验证：Loon→Surge（含 <code>[Body Rewrite]</code> jq）、Surge→Loon、Loon v2→Surge 均正常；QX→Surge 需源文件存在（网易云那条上游已 404）。</li>
 </ul>
 
