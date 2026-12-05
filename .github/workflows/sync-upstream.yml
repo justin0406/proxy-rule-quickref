@@ -1,0 +1,57 @@
+name: 同步上游规则
+
+on:
+  schedule:
+    # 02:17 Asia/Shanghai（UTC 18:17），避开整点高峰
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 拉取上游清单
+        run: |
+          curl -fsSL --retry 3 --max-time 90 \
+            https://raw.githubusercontent.com/fmz200/wool_scripts/main/README-RULE.md \
+            -o README-RULE.md
+          curl -fsSL --retry 3 --max-time 90 \
+            https://raw.githubusercontent.com/fkingikelee/fkikelee/main/README.md \
+            -o README-fkikelee.md
+          wc -c README-RULE.md README-fkikelee.md
+
+      - name: 解析并重建
+        run: |
+          python parse.py
+          python parse_fk.py
+          python build.py
+          python verify.py
+
+      - name: 提交变更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html rules.json rules-fk.json packs.json
+          if git diff --cached --quiet; then
+            echo "上游无变化，跳过提交"
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "chore: 同步上游规则 $(date -u +%F)"
+          git push
